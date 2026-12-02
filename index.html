@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CompilaDOS — simulador de compilador</title>
+<meta name="description" content="Simulador educativo de compilador: léxico, sintático, AST, semântico, código intermediário e assembly MIPS, x86 e x64 para JavaScript, Python, Java, Pascal, C e uma linguagem criada por você.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230000aa'/%3E%3Ctext x='2' y='13' font-family='monospace' font-size='12' fill='%23ffff55'%3EC%3C/text%3E%3Crect x='10' y='11' width='4' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/ide.css">
+</head>
+<body>
+
+<nav id="menubar" aria-label="Menu principal">
+  <div class="menu" data-menu="sys"><button aria-haspopup="true" title="Sobre">≡</button>
+    <div class="dropdown" role="menu">
+      <button data-act="about">Sobre o CompilaDOS…</button>
+      <button data-act="howto">Como funciona um compilador…</button>
+    </div>
+  </div>
+  <div class="menu" data-menu="file"><button aria-haspopup="true"><span class="hk">A</span>rquivo</button>
+    <div class="dropdown" role="menu">
+      <button data-act="new">Novo</button>
+      <button data-act="open">Abrir… <span class="key">F3</span></button>
+      <button data-act="save">Salvar <span class="key">F2</span></button>
+      <hr>
+      <button data-act="examples">Exemplos…</button>
+      <hr>
+      <button data-act="save-asm">Salvar assembly atual</button>
+    </div>
+  </div>
+  <div class="menu" data-menu="comp"><button aria-haspopup="true"><span class="hk">C</span>ompilar</button>
+    <div class="dropdown" role="menu">
+      <button data-act="compile">Compilar <span class="key">F9</span></button>
+      <button data-act="step">Passo a passo (animado) <span class="key">F7</span></button>
+      <hr>
+      <button data-act="opt" id="optItem">Otimizar código (-O)</button>
+      <button data-act="auto" id="autoItem">Compilar ao digitar</button>
+    </div>
+  </div>
+  <div class="menu" data-menu="run"><button aria-haspopup="true"><span class="hk">E</span>xecutar</button>
+    <div class="dropdown" role="menu">
+      <button data-act="run">Executar <span class="key">Ctrl+F9</span></button>
+      <button data-act="goto-run">Entrada (stdin)…</button>
+    </div>
+  </div>
+  <div class="menu" data-menu="lang"><button aria-haspopup="true"><span class="hk">L</span>inguagem</button>
+    <div class="dropdown" role="menu" id="langMenu"></div>
+  </div>
+  <div class="menu" data-menu="help"><button aria-haspopup="true">Aj<span class="hk">u</span>da</button>
+    <div class="dropdown" role="menu">
+      <button data-act="howto">Como funciona um compilador <span class="key">F1</span></button>
+      <button data-act="keys">Teclas de atalho</button>
+      <button data-act="about">Créditos</button>
+      <hr>
+      <button data-act="github">Código-fonte no GitHub</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+  <div class="lang-pill" id="langPill">C</div>
+</nav>
+
+<div id="pipeline" role="tablist" aria-label="Etapas do compilador"></div>
+
+<main id="desk">
+  <section class="win" id="editorWin" aria-label="Editor">
+    <div class="win-close">[■]</div>
+    <div class="win-title"><span id="fileName">SEMNOME.C</span></div>
+    <div class="win-num">1</div>
+    <div class="win-body">
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true"></div>
+        <div class="code-wrap">
+          <pre id="hl" aria-hidden="true"></pre>
+          <textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código-fonte"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win inactive" id="stageWin" aria-label="Etapas">
+    <div class="win-close">[■]</div>
+    <div class="win-title"><span id="stageTitle">Compilador</span></div>
+    <div class="win-num">2</div>
+    <div class="win-body">
+      <div class="stage-head"><h2 id="stageHead"></h2><span id="stageTools" style="display:contents"></span></div>
+      <div class="explain" id="explain"></div>
+      <div class="subtabs" id="subtabs"></div>
+      <div class="panel" id="panel"></div>
+    </div>
+  </section>
+
+  <section class="win inactive" id="msgWin" aria-label="Mensagens">
+    <div class="win-title"><span>Mensagens</span></div>
+    <div class="win-num">3</div>
+    <div class="win-body"><div id="messages" aria-live="polite"></div></div>
+  </section>
+</main>
+
+<footer id="statusbar">
+  <button data-act="howto"><span class="k">F1</span> Ajuda</button>
+  <button data-act="save" class="opt"><span class="k">F2</span> Salvar</button>
+  <button data-act="open" class="opt"><span class="k">F3</span> Abrir</button>
+  <button data-act="step" class="opt"><span class="k">F7</span> Passo a passo</button>
+  <button data-act="compile"><span class="k">F9</span> Compilar</button>
+  <button data-act="run"><span class="k">Ctrl+F9</span> Executar</button>
+  <span class="right" id="cursorPos">1:1</span>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
+  <div class="dialog" id="dialog">
+    <button class="close-x" id="dlgClose" aria-label="Fechar">[■]</button>
+    <div class="d-title"><span id="dlgTitle"></span></div>
+    <div class="d-body" id="dlgBody"></div>
+    <div class="d-foot" id="dlgFoot"></div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" hidden>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
