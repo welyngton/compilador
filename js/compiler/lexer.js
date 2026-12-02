@@ -1,7 +1,7 @@
 // =====================================================================
 //  ANALISADOR LÉXICO (scanner) dirigido por tabela
 // ---------------------------------------------------------------------
-//  Assim como o Flex usado no trabalho original (plgj05-rarot05_lex.l),
+//  Assim como o Flex usado no trabalho original (rarot05-wepra05_lex.l),
 //  o léxico é descrito por uma lista de expressões regulares. A cada
 //  posição do texto tentamos todas as regras e ficamos com o MAIOR
 //  casamento ("maximal munch"); em caso de empate vence a regra que

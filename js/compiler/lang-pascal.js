@@ -1,8 +1,8 @@
 // =====================================================================
 //  FRONT-END Pascal Simplificado
-//  É a linguagem do trabalho original (plgj05 / rarot05, UFPR 2011/1),
+//  É a linguagem do trabalho original (rarot05 / wepra05, UFPR 2011),
 //  que traduzia Pascal → MEPA. A gramática abaixo segue a do arquivo
-//  plgj05-rarot05_bison.y: program, label, var, procedure, function,
+//  rarot05-wepra05_bison.y: program, label, var, procedure, function,
 //  begin/end, if/then/else, while/do, goto, read e write — e acrescenta
 //  for/to/downto e repeat/until.
 // =====================================================================
